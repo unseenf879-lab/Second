@@ -1,0 +1,54 @@
+name: Build UR Motion Studio APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ur-motion-studio-dec-5-2026-4-17-10-pm.zip'
+      - '.github/workflows/build-second-app.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android project
+        run: |
+          ZIP_FILE="ur-motion-studio-dec-5-2026-4-17-10-pm.zip"
+          test -f "$ZIP_FILE"
+          mkdir extracted
+          unzip -q "$ZIP_FILE" -d extracted
+          cp -a extracted/. .
+          chmod +x gradlew
+
+      - name: Generate debug keystore
+        run: |
+          rm -f debug.keystore
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Build APK
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UR-Motion-Studio-APK
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
