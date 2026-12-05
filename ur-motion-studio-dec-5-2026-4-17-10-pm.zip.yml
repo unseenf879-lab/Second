@@ -51,4 +51,4 @@ jobs:
         with:
           name: UR-Motion-Studio-APK
           path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          if-no-files-found: errors
