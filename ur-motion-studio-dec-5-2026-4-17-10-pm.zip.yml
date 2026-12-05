@@ -1,4 +1,3 @@
-
 name: Build UR Motion Studio APK
 
 on:
@@ -33,6 +32,7 @@ jobs:
 
       - name: Generate debug keystore
         run: |
+          rm -f debug.keystore
           keytool -genkeypair -v \
             -keystore debug.keystore \
             -storepass android \
@@ -42,13 +42,7 @@ jobs:
             -keysize 2048 \
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
-- name: Create debug keystore
-  run: |
-    keytool -genkey -v -keystore debug.keystore \
-      -storepass android -alias androiddebugkey \
-      -keypass android -keyalg RSA -keysize 2048 \
-      -validity 10000 \
-      -dname "CN=Android Debug,O=Android,C=US"
+
       - name: Build APK
         run: ./gradlew --no-daemon assembleDebug
 
